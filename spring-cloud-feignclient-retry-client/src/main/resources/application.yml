@@ -1,0 +1,29 @@
+server:
+  port: 8081
+
+scan:
+  service:
+    url: http://localhost:8082
+
+resilience4j:
+  retry:
+    instances:
+      scan-service:
+        max-attempts: 3                   # Total retry attempts (original + 2 retries)
+        wait-duration: 2s                 # Wait 2 seconds between retries
+        enable-exponential-backoff: true  # Backoff increases wait time each retry
+        exponential-backoff-multiplier: 2
+        retry-exceptions:                 # Only retry on these exception types
+          - feign.FeignException$InternalServerError
+          - java.io.IOException
+        ignore-exceptions:                # Don't retry on these
+          - feign.FeignException$BadRequest
+          - feign.FeignException$NotFound
+
+logging:
+  level:
+    com.example: DEBUG
+    io.github.resilience4j.retry: DEBUG
+    feign: DEBUG		
+
+
